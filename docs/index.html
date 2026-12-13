@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="市場因子">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="manifest" href="manifest.json">
+<title>市場因子實測</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--fill:rgba(120,120,128,.12);--lab:#191919;--lab2:#666;--lab3:rgba(60,60,67,.36);--sep:rgba(60,60,67,.16);--acc:#257de0;--good:#008a17;--bad:#ec4647;--warn:#d28e05;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#191919;--fill:rgba(120,120,128,.24);--lab:#efefef;--lab2:#9c9c9c;--lab3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.55);--acc:#338ced;--good:#0aac23;--bad:#eb6263;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}}
+:root[data-theme=dark]{--bg:#000;--card:#191919;--fill:rgba(120,120,128,.24);--lab:#efefef;--lab2:#9c9c9c;--lab3:rgba(235,235,245,.3);--sep:rgba(84,84,88,.55);--acc:#338ced;--good:#0aac23;--bad:#eb6263;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--lab);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#app{max-width:880px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 0 calc(env(safe-area-inset-bottom) + 40px)}
+.big{font-size:32px;font-weight:800;letter-spacing:-.3px;padding:6px 18px 2px}
+.sub{color:var(--lab2);font-size:14.5px;padding:0 18px 12px;line-height:1.6}
+.sec{display:flex;align-items:baseline;justify-content:space-between;padding:20px 18px 8px;gap:10px}.sec h2{font-size:20px;font-weight:700}.sec small{color:var(--lab2);font-size:13px;text-align:right}
+.card{background:var(--card);border-radius:14px;margin:0 16px 12px;overflow:hidden}.pad{padding:14px 16px}
+.hero{background:var(--card);border-radius:14px;margin:0 16px 12px;padding:16px}.hero b{display:block;font-size:20px;font-weight:800;line-height:1.4}.hero p{font-size:14.5px;color:var(--lab2);line-height:1.65;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 16px 12px}.kpi{background:var(--card);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}.kpi small{color:var(--lab2);font-size:12px;line-height:1.35;display:block}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}th,td{padding:9px 8px;text-align:right;border-top:.5px solid var(--sep);white-space:nowrap}th{font-size:12px;color:var(--lab2);font-weight:600;border-top:0}td:first-child,th:first-child{text-align:left;white-space:normal;padding-left:14px}td:last-child,th:last-child{padding-right:14px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fac{padding:14px 16px;border-top:.5px solid var(--sep)}.fac:first-child{border-top:0}.fac .h{display:flex;align-items:flex-start;gap:8px}.fac .h b{flex:1;font-size:15.5px;line-height:1.4}
+.vd{font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;white-space:nowrap;color:#fff}.vd.win{background:var(--good)}.vd.half{background:var(--warn)}.vd.lose{background:var(--lab3);color:var(--lab)}
+.fac p{font-size:12.5px;color:var(--lab2);margin-top:3px;line-height:1.5}
+.cmp{display:grid;grid-template-columns:auto 1fr 1fr;gap:3px 12px;margin-top:8px;font-size:13px;font-variant-numeric:tabular-nums}.cmp span:nth-child(3n+1){color:var(--lab2)}.cmp .hd{font-size:11.5px;font-weight:700;color:var(--lab2)}
+.now{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;margin-top:8px;padding:3px 9px;border-radius:8px;background:var(--fill)}
+.lg{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 0}.lg button{font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--fill);display:flex;align-items:center;gap:6px}.lg button.off{opacity:.4}.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chart{position:relative;padding:6px 4px 4px}.chart svg{display:block;width:100%;height:280px;touch-action:pan-y}
+.chart .grid line{stroke:var(--sep)}.chart text{fill:var(--lab2);font-size:11px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:.5px solid var(--sep);box-shadow:0 4px 18px rgba(0,0,0,.14);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.55;min-width:150px;opacity:0;transition:opacity .12s;z-index:2;font-variant-numeric:tabular-nums}.tip.on{opacity:1}.tip b{display:block;font-size:12.5px;margin-bottom:2px}.tip div{display:flex;justify-content:space-between;gap:12px}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin:0 16px 12px}.seg button{flex:1;padding:7px 0;border-radius:7px;font-size:14px;font-weight:600;color:var(--lab2)}.seg button.on{background:var(--card);color:var(--lab);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.src{color:var(--lab2);font-size:12.5px;padding:8px 20px 24px;line-height:1.7}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div id="app"><div class="sub" style="padding-top:40px;text-align:center">載入中…</div></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=(v,d=1)=>(v>0?'+':'')+(+v).toFixed(d)+'%';
+const ORDER=['0050.TW','^GSPC','GC=F','BTC-USD','TLT','0056.TW','USD'];
+const COL={'0050.TW':'--s1','^GSPC':'--s2','GC=F':'--s3','BTC-USD':'--s4','TLT':'--s5','0056.TW':'--s6','USD':'--lab2'};
+const SHORT={'0050.TW':'0050','^GSPC':'標普500','GC=F':'黃金','BTC-USD':'比特幣','TLT':'美債20年','0056.TW':'0056','USD':'美元'};
+let D,OFF=new Set(JSON.parse(localStorage.getItem('fx_off')||'["BTC-USD"]')),SORT='cagr';
+fetch('data/factors.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;render()}).catch(e=>{$('#app').innerHTML=`<div class="sub" style="padding-top:40px;text-align:center">資料載入失敗：${esc(e.message)}</div>`});
+function render(){const F=Object.entries(D.factors);const win=F.filter(([,f])=>f.verdict==='賺得比抱著多'),half=F.filter(([,f])=>f.verdict==='報酬較少但跌得少');const bh=F[0][1].bh;const n=D.now;
+  const T=Object.entries(D.trend);
+  $('#app').innerHTML=`<div class="big">市場因子實測</div>
+  <div class="sub">網路上常聽到的「看什麼指標進出場」，拿真實價格一條一條測：規則事先寫死、每月底收盤決定下個月持有或空手、扣交易成本，<b>前半段和後半段都要贏</b>才算數。每天自動更新。</div>
+  <div class="hero"><b>${win.length?`${win.length} 個訊號贏過一直抱 0050`:`${F.length} 個訊號裡，沒有一個在前後兩段都贏過一直抱 0050`}</b><p>一直抱 0050（${bh.from}–${bh.to}）每年平均 ${pc(bh.cagr)}，最慘曾跌 ${bh.mdd}%。${half.length?`有 ${half.length} 個訊號能少跌一些，但報酬也變少。`:'加了訊號的版本，多數是報酬變少，跌幅只少一點。'}<br>同一條「10 個月均線」規則套到 ${T.length} 種資產，${T.filter(([,t])=>t.robust).length?T.filter(([,t])=>t.robust).map(([k])=>SHORT[k]).join('、')+' 前後兩段都改善':'也沒有一種在前後兩段都改善'}。</p></div>
+  <div class="sec"><h2>今天的市場</h2><small>收盤 ${esc(n.pxAt)}</small></div>
+  <div class="kpis"><div class="kpi"><b>${n['0050']}</b><small>0050 收盤<br>10 月均線 ${n.ma10}</small></div><div class="kpi"><b>${n.vix}</b><small>VIX 恐慌指數</small></div><div class="kpi"><b>${n.curve}%</b><small>美債 10 年減 2 年利差（${esc(n.curveAt.slice(5))}）</small></div><div class="kpi"><b>${n.usdtwd}</b><small>美元兌台幣</small></div><div class="kpi"><b>${n.fed}%</b><small>聯準會基準利率</small></div><div class="kpi"><b class="${n['0050']>n.ma10?'good':'bad'}">${n['0050']>n.ma10?'上方':'下方'}</b><small>0050 在均線${n['0050']>n.ma10?'上':'下'}</small></div></div>
+  <div class="sec"><h2>訊號測試</h2><small>持有 0050 或空手<br>${F[0][1].s.from}–${F[0][1].s.to}</small></div>
+  <div class="card">${F.map(([k,f])=>{const c=f.verdict==='賺得比抱著多'?'win':f.verdict==='報酬較少但跌得少'?'half':'lose';return `<div class="fac"><div class="h"><b>${esc(f.name)}</b><span class="vd ${c}">${esc(f.verdict)}</span></div><p>${esc(f.why)}・持有時間 ${f.inv}%・換手 ${f.trades} 次</p>
+    <div class="cmp"><span></span><span class="hd">用這個訊號</span><span class="hd">一直抱著</span><span>每年平均</span><span class="${f.s.cagr>f.bh.cagr?'good':''}">${pc(f.s.cagr)}</span><span>${pc(f.bh.cagr)}</span><span>最慘跌幅</span><span class="${f.s.mdd>f.bh.mdd?'good':''}">${f.s.mdd}%</span><span>${f.bh.mdd}%</span><span>前半段 夏普</span><span class="${f.h1[0].sharpe>f.h1[1].sharpe?'good':'bad'}">${f.h1[0].sharpe}</span><span>${f.h1[1].sharpe}</span><span>後半段 夏普</span><span class="${f.h2[0].sharpe>f.h2[1].sharpe?'good':'bad'}">${f.h2[0].sharpe}</span><span>${f.h2[1].sharpe}</span></div>
+    <span class="now">${f.now?'● 現在：持有':'○ 現在：空手'}<span style="font-weight:500;color:var(--lab2)">（${esc(f.nowAt)} 月底）</span></span></div>`}).join('')}</div>
+  <div class="sec"><h2>各種資產的報酬</h2><small>${esc(D.cmpFrom)} 起，換成台幣計</small></div>
+  <div class="card"><div class="lg" id="lg">${ORDER.filter(k=>D.chart.series[k]).map(k=>`<button data-s="${k}" class="${OFF.has(k)?'off':''}"><i style="background:var(${COL[k]})"></i>${SHORT[k]}</button>`).join('')}</div><div class="chart" id="ch"></div></div>
+  <div class="seg" id="srt">${[['cagr','每年平均'],['mdd','最慘跌幅'],['sharpe','穩定度']].map(([k,t])=>`<button data-sort="${k}" class="${SORT===k?'on':''}">${t}</button>`).join('')}</div>
+  <div class="card scroll"><table id="at"></table></div>
+  <div class="sub" style="font-size:13px">標普500 是價格指數（不含股息）；黃金用期貨價；美債用 TLT；美元只算匯率變動。全部換成台幣計。夏普值＝每承受一單位波動換到的報酬，越高越穩。比特幣報酬最高，但最慘跌掉 ${D.cmp['BTC-USD']?Math.abs(D.cmp['BTC-USD'].mdd):'—'}%，一年內最多虧 ${D.cmp['BTC-USD']?Math.abs(D.cmp['BTC-USD'].worst):'—'}%。</div>
+  <div class="sec"><h2>同一條均線規則套到各資產</h2><small>站上 10 個月均線才持有</small></div>
+  <div class="card scroll"><table><tr><th>資產</th><th>每年平均<br>規則／抱著</th><th>最慘跌幅<br>規則／抱著</th><th>前後都改善</th><th>現在</th></tr>${ORDER.filter(k=>D.trend[k]).map(k=>{const t=D.trend[k];return `<tr><td><span class="sw" style="background:var(${COL[k]})"></span>${SHORT[k]}</td><td>${pc(t.s.cagr)}／${pc(t.bh.cagr)}</td><td class="${t.s.mdd>t.bh.mdd?'good':''}">${t.s.mdd}%／${t.bh.mdd}%</td><td>${t.robust?'<b class="good">是</b>':'否'}</td><td>${t.now?'持有':'空手'}</td></tr>`}).join('')}</table></div>
+  <div class="sec"><h2>資料清理紀錄</h2><small>${D.clean.length} 筆</small></div>
+  <div class="card scroll"><table><tr><th>資料</th><th>日期</th><th>原值</th><th style="text-align:left">處理</th></tr>${D.clean.map(c=>`<tr><td>${esc(SHORT[c[0]]||c[0])}</td><td>${c[1]}</td><td>${c[2]}</td><td style="text-align:left;white-space:normal">${esc(c[3])}</td></tr>`).join('')}</table></div>
+  <div class="src"><b>方法</b>：月底收盤產生訊號，下個月才執行（不偷看未來）。每次進出扣 ${(D.cost*100).toFixed(3)}%（台股手續費 6 折來回＋ETF 證交稅 0.1%）。空手時報酬算 0（沒有算定存利息）。「前後兩段都贏」＝把期間切一半，兩段的夏普值都高於一直抱著。<br><b>限制</b>：Yahoo 的標普500是價格指數，不含股息；美元資產沒有算換匯成本與海外交易費；歷史不代表未來。<br><b>資料來源</b>：${esc(D.src.price)}；${esc(D.src.fred)}。Faber 原文：<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461" target="_blank" rel="noopener" style="color:var(--acc)">SSRN 962461</a>。<br>更新時間 ${new Date(D.at).toLocaleString('zh-TW')}</div>`;
+  table();chart()}
+function table(){const C=D.cmp;const ks=ORDER.filter(k=>C[k]).sort((a,b)=>SORT==='mdd'?C[b].mdd-C[a].mdd:C[b][SORT]-C[a][SORT]);
+  $('#at').innerHTML=`<tr><th>資產</th><th>每年平均</th><th>最慘跌幅</th><th>最差一年</th><th>夏普</th></tr>`+ks.map(k=>`<tr><td><span class="sw" style="background:var(${COL[k]})"></span>${SHORT[k]}</td><td>${pc(C[k].cagr)}</td><td>${C[k].mdd}%</td><td>${pc(C[k].worst)}<br><small style="color:var(--lab2)">${C[k].worstY}</small></td><td>${C[k].sharpe}</td></tr>`).join('')}
+function chart(){const box=$('#ch');const W=box.clientWidth-8,H=280,m={l:44,r:10,t:10,b:24};const ks=ORDER.filter(k=>D.chart.series[k]&&!OFF.has(k));const dt=D.chart.dates;
+  if(!ks.length){box.innerHTML='<div class="sub" style="padding:40px;text-align:center">點上面的按鈕選資產</div>';return}
+  const all=ks.flatMap(k=>D.chart.series[k]);const lo=Math.log(Math.min(...all)),hi=Math.log(Math.max(...all));
+  const x=i=>m.l+(W-m.l-m.r)*i/(dt.length-1),y=v=>m.t+(H-m.t-m.b)*(1-(Math.log(v)-lo)/(hi-lo||1));
+  const ticks=[];for(const b of [0.5,1,1.5,2,3,5,10,20,50,100,200,500,1000,2000]){if(Math.log(b)>=lo-.01&&Math.log(b)<=hi+.01)ticks.push(b)}const tk=ticks.length>6?ticks.filter((_,i)=>i%2===0):ticks;
+  const yrs=dt.map((d,i)=>[d,i]).filter(([d])=>d.endsWith('-01')&&(+d.slice(0,4))%3===0);
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><g class="grid">${tk.map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${t>=1?'×'+t:'×'+t}</text>`).join('')}</g>${yrs.map(([d,i])=>`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${d.slice(0,4)}</text>`).join('')}
+    ${ks.map(k=>`<path d="${D.chart.series[k].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="var(${COL[k]})" stroke-width="2" stroke-linejoin="round"/>`).join('')}
+    <line id="cx" y1="${m.t}" y2="${H-m.b}" stroke="var(--lab3)" stroke-width="1" style="display:none"/>${ks.map(k=>`<circle id="d_${k.replace(/\W/g,'')}" r="4" fill="var(${COL[k]})" stroke="var(--card)" stroke-width="2" style="display:none"/>`).join('')}
+    <rect x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent" id="hit"/></svg><div class="tip" id="tip"></div>`;
+  const tip=$('#tip'),hit=$('#hit');const mv=ev=>{const r=hit.getBoundingClientRect();const px=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;const i=Math.max(0,Math.min(dt.length-1,Math.round(px/r.width*(dt.length-1))));
+    $('#cx').setAttribute('x1',x(i));$('#cx').setAttribute('x2',x(i));$('#cx').style.display='';
+    ks.forEach(k=>{const c=$('#d_'+k.replace(/\W/g,''));c.setAttribute('cx',x(i));c.setAttribute('cy',y(D.chart.series[k][i]));c.style.display=''});
+    tip.innerHTML=`<b>${dt[i]}</b>`+ks.slice().sort((a,b)=>D.chart.series[b][i]-D.chart.series[a][i]).map(k=>`<div><span><span class="sw" style="background:var(${COL[k]})"></span>${SHORT[k]}</span><span>${pc((D.chart.series[k][i]-1)*100,0)}</span></div>`).join('');
+    tip.classList.add('on');const tx=x(i)/W*box.clientWidth;tip.style.left=Math.min(box.clientWidth-tip.offsetWidth-6,Math.max(6,tx>box.clientWidth/2?tx-tip.offsetWidth-12:tx+12))+'px';tip.style.top='10px'};
+  const out=()=>{tip.classList.remove('on');$('#cx').style.display='none';ks.forEach(k=>$('#d_'+k.replace(/\W/g,'')).style.display='none')};
+  hit.addEventListener('mousemove',mv);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});hit.addEventListener('mouseleave',out);hit.addEventListener('touchend',()=>setTimeout(out,1500))}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){const k=b.dataset.s;OFF.has(k)?OFF.delete(k):OFF.add(k);try{localStorage.setItem('fx_off',JSON.stringify([...OFF]))}catch(_){}b.classList.toggle('off');chart()}
+  if(b.dataset.sort){SORT=b.dataset.sort;document.querySelectorAll('#srt button').forEach(x=>x.classList.toggle('on',x===b));table()}});
+addEventListener('resize',()=>{if(D){clearTimeout(window._r);window._r=setTimeout(chart,200)}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
