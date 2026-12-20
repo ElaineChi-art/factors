@@ -52,7 +52,7 @@ const ORDER=['0050.TW','^GSPC','GC=F','BTC-USD','TLT','0056.TW','USD'];
 const COL={'0050.TW':'--s1','^GSPC':'--s2','GC=F':'--s3','BTC-USD':'--s4','TLT':'--s5','0056.TW':'--s6','USD':'--lab2'};
 const SHORT={'0050.TW':'0050','^GSPC':'標普500','GC=F':'黃金','BTC-USD':'比特幣','TLT':'美債20年','0056.TW':'0056','USD':'美元'};
 let D,OFF=new Set(JSON.parse(localStorage.getItem('fx_off')||'["BTC-USD"]')),SORT='cagr';
-fetch('data/factors.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;render()}).catch(e=>{$('#app').innerHTML=`<div class="sub" style="padding-top:40px;text-align:center">資料載入失敗：${esc(e.message)}</div>`});
+fetch('data/factors.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;render()}).catch(e=>{$('#app').innerHTML=`<div class="sub" style="padding-top:40px;text-align:center">資料載入失敗（${esc(e.message)}）。請確認網路連線後重新整理；如果一直失敗，可能是自動更新正在寫入資料，過幾分鐘再試。</div>`});
 function render(){const F=Object.entries(D.factors);const win=F.filter(([,f])=>f.verdict==='賺得比抱著多'),half=F.filter(([,f])=>f.verdict==='報酬較少但跌得少');const bh=F[0][1].bh;const n=D.now;
   const T=Object.entries(D.trend);
   $('#app').innerHTML=`<div class="big">市場因子實測</div>
@@ -63,13 +63,13 @@ function render(){const F=Object.entries(D.factors);const win=F.filter(([,f])=>f
   <div class="sec"><h2>訊號測試</h2><small>持有 0050 或空手<br>${F[0][1].s.from}–${F[0][1].s.to}</small></div>
   <div class="card">${F.map(([k,f])=>{const c=f.verdict==='賺得比抱著多'?'win':f.verdict==='報酬較少但跌得少'?'half':'lose';return `<div class="fac"><div class="h"><b>${esc(f.name)}</b><span class="vd ${c}">${esc(f.verdict)}</span></div><p>${esc(f.why)}・持有時間 ${f.inv}%・換手 ${f.trades} 次</p>
     <div class="cmp"><span></span><span class="hd">用這個訊號</span><span class="hd">一直抱著</span><span>每年平均</span><span class="${f.s.cagr>f.bh.cagr?'good':''}">${pc(f.s.cagr)}</span><span>${pc(f.bh.cagr)}</span><span>最慘跌幅</span><span class="${f.s.mdd>f.bh.mdd?'good':''}">${f.s.mdd}%</span><span>${f.bh.mdd}%</span><span>前半段 夏普</span><span class="${f.h1[0].sharpe>f.h1[1].sharpe?'good':'bad'}">${f.h1[0].sharpe}</span><span>${f.h1[1].sharpe}</span><span>後半段 夏普</span><span class="${f.h2[0].sharpe>f.h2[1].sharpe?'good':'bad'}">${f.h2[0].sharpe}</span><span>${f.h2[1].sharpe}</span></div>
-    <span class="now">${f.now?'● 現在：持有':'○ 現在：空手'}<span style="font-weight:500;color:var(--lab2)">（${esc(f.nowAt)} 月底）</span></span></div>`}).join('')}</div>
+    <span class="now">${f.now?'● 現在：持有':'○ 現在：空手'}<span style="font-weight:500;color:var(--lab2)">（${f.nowAt===n.pxAt.slice(0,7)?`依 ${esc(n.pxAt.slice(5))} 收盤暫算，月底才定案`:`${esc(f.nowAt)} 月底`}）</span></span></div>`}).join('')}</div>
   <div class="sec"><h2>各種資產的報酬</h2><small>${esc(D.cmpFrom)} 起，換成台幣計</small></div>
   <div class="card"><div class="lg" id="lg">${ORDER.filter(k=>D.chart.series[k]).map(k=>`<button data-s="${k}" class="${OFF.has(k)?'off':''}"><i style="background:var(${COL[k]})"></i>${SHORT[k]}</button>`).join('')}</div><div class="chart" id="ch"></div></div>
   <div class="seg" id="srt">${[['cagr','每年平均'],['mdd','最慘跌幅'],['sharpe','穩定度']].map(([k,t])=>`<button data-sort="${k}" class="${SORT===k?'on':''}">${t}</button>`).join('')}</div>
   <div class="card scroll"><table id="at"></table></div>
   <div class="sub" style="font-size:13px">標普500 是價格指數（不含股息）；黃金用期貨價；美債用 TLT；美元只算匯率變動。全部換成台幣計。夏普值＝每承受一單位波動換到的報酬，越高越穩。比特幣報酬最高，但最慘跌掉 ${D.cmp['BTC-USD']?Math.abs(D.cmp['BTC-USD'].mdd):'—'}%，一年內最多虧 ${D.cmp['BTC-USD']?Math.abs(D.cmp['BTC-USD'].worst):'—'}%。</div>
-  <div class="sec"><h2>同一條均線規則套到各資產</h2><small>站上 10 個月均線才持有</small></div>
+  <div class="sec"><h2>同一條均線規則套到各資產</h2><small>站上 10 個月均線才持有<br>各資產從有資料起算${D.trend['0050.TW']?`（0050 從 ${esc(D.trend['0050.TW'].s.from)}）`:''}，期間和上面的訊號測試不同</small></div>
   <div class="card scroll"><table><tr><th>資產</th><th>每年平均<br>規則／抱著</th><th>最慘跌幅<br>規則／抱著</th><th>前後都改善</th><th>現在</th></tr>${ORDER.filter(k=>D.trend[k]).map(k=>{const t=D.trend[k];return `<tr><td><span class="sw" style="background:var(${COL[k]})"></span>${SHORT[k]}</td><td>${pc(t.s.cagr)}／${pc(t.bh.cagr)}</td><td class="${t.s.mdd>t.bh.mdd?'good':''}">${t.s.mdd}%／${t.bh.mdd}%</td><td>${t.robust?'<b class="good">是</b>':'否'}</td><td>${t.now?'持有':'空手'}</td></tr>`}).join('')}</table></div>
   <div class="sec"><h2>資料清理紀錄</h2><small>${D.clean.length} 筆</small></div>
   <div class="card scroll"><table><tr><th>資料</th><th>日期</th><th>原值</th><th style="text-align:left">處理</th></tr>${D.clean.map(c=>`<tr><td>${esc(SHORT[c[0]]||c[0])}</td><td>${c[1]}</td><td>${c[2]}</td><td style="text-align:left;white-space:normal">${esc(c[3])}</td></tr>`).join('')}</table></div>
